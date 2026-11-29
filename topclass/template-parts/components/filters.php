@@ -4,7 +4,7 @@
         <div class="col-md-12"> 
                 <div class="d-flex justify-between w-100">
 
-                    <div id="district-filter" class="d-flex align-items-center justify-content-start text-white button-group filter-group w-50">
+                    <div id="district-filter" class="position-absolute top-0 d-flex align-items-center justify-content-start text-white button-group filter-group w-50" style="z-index:1002">
                        
                     </div>
                         
