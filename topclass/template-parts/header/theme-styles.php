@@ -238,7 +238,7 @@
       height: auto;
       margin-bottom: 1rem;
     }
-    #filter .container {
+    #filter .container .filters-pane {
       background-image: -moz-linear-gradient(180deg, var(--header-primary-gradient-color ) 0%, var(--header-primary-gradient-color ) 70%, #950b43 100%)!important; 
       background-image: -webkit-linear-gradient(180deg,  var(--header-primary-gradient-color ) 0%, var(--header-primary-gradient-color ) 70%, #950b43 100%)!important; 
       background-image: linear-gradient(180deg,  var(--header-primary-gradient-color ) 0%, var(--header-primary-gradient-color ) 70%, #950b43 100%)!important ; 
