@@ -238,11 +238,13 @@
       height: auto;
       margin-bottom: 1rem;
     }
-    #filter .container .row {
+    #filter .container {
       background-image: -moz-linear-gradient(180deg, var(--header-primary-gradient-color ) 0%, var(--header-primary-gradient-color ) 70%, #950b43 100%)!important; 
       background-image: -webkit-linear-gradient(180deg,  var(--header-primary-gradient-color ) 0%, var(--header-primary-gradient-color ) 70%, #950b43 100%)!important; 
       background-image: linear-gradient(180deg,  var(--header-primary-gradient-color ) 0%, var(--header-primary-gradient-color ) 70%, #950b43 100%)!important ; 
       filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='var(--header-primary-gradient-color )', endColorstr='var(--header-secondary-gradient-color)', GradientType=1)!important;
+      border-bottom-left-radius: 6px;
+      border-bottom-right-radius: 6px;
     }
     .moods{
       height: 0;
