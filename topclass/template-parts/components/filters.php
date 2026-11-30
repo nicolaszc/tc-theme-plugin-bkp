@@ -1,6 +1,6 @@
 
-<div id="filter" class="w-100 position-absolute top-0 shadow-sm d-block pt-3 pb-4">  
-    <div class="container">  
+<div id="filter" class="w-100 position-absolute top-0 d-block">  
+    <div class="container shadow-sm py-3">  
         <div class="row justify-content-between">                
             <div class="col-md-4">   
 
