@@ -1,6 +1,6 @@
 
 <div id="filter" class="w-100 position-absolute top-0 d-block">  
-    <div class="container shadow-sm py-3">  
+    <div class="container shadow-sm py-3 px-2">  
         <div class="row justify-content-between">                
             <div class="col-md-4">   
 
