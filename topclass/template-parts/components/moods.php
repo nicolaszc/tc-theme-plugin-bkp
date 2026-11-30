@@ -13,7 +13,7 @@
   max-width: 100vw !important;
 }
 </style>
-<div class="moods d-flex justify-content-center align-items-center position-relative w-100 show" style="backdrop-filter: blur(8px)">
+<div class="moods d-flex justify-content-center align-items-center position-relative w-100 show">
   <div id="<?php echo (is_mobile_device()) ?  'moods-swiper' :  'container-moods' ; ?>" class="moods-slider <?php echo (is_mobile_device()) ?  'swiper-moods' :  'container d-flex justify-content-center align-items-center' ; ?>"> 
       <?php 
         echo (is_mobile_device()) ?  '<div class="swiper-wrapper">' :  '';
