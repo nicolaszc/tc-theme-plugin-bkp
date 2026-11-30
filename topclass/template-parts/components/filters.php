@@ -1,5 +1,5 @@
 
-<div id="filter" class="w-100 position-absolute d-block py-3" style="z-index: 1002">  
+<div id="filter" class="w-100 position-absolute top-0 shadow d-block py-3" style="z-index: 1002">  
     <div class="container">  
         <div class="row">                
             <div class="col-md-12"> 
