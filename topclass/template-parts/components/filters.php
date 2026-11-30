@@ -1,5 +1,5 @@
 
-<div id="filter" class="w-100 position-absolute top-0 shadow-sm d-block pt-3 pb-5">  
+<div id="filter" class="w-100 position-absolute top-0 shadow-sm d-block pt-3 pb-4">  
     <div class="container">  
         <div class="row justify-content-between">                
             <div class="col-md-4">   
@@ -10,7 +10,7 @@
                 </div>
 
             </div>
-            <div class="col-md-4 d-flex justify-content-end"> 
+            <div class="col-md-4 text-end"> 
 
                 <h6 class="text-white mb-3">Ordenar por <i class="fa-solid fa-arrow-up-wide-short"></i></h6>
                 <div class="text-white button-group sort-group">                   
