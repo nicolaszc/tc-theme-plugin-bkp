@@ -6,8 +6,7 @@
 defined('ABSPATH') || exit;
 ?>
       
-        </main>
-      </div><!-- /Blur Container -->
+      </main>
     </div><!-- /Main Container -->
     <!-- /page -->
     <?php 
