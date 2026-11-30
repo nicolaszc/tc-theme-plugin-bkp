@@ -67,14 +67,6 @@ get_header();
                       
                       <div class="card-actions position-relative d-flex">   
 
-                        <a href="https://api.whatsapp.com/send?phone=<?php echo $user_phone; ?>&text=Hola <?php if($user_name) echo $user_name; ?>, ¿cómo estás? me podrías contar de tu servicio porfavor" data-bs-toggle="tooltip" data-bs-title="LLámame" data-bs-placement="right" data-bs-custom-class="custom-tooltip"  data-bs-trigger="hover">
-                          <span class="atribute-icon position-relative text-shadow-sm">
-                            <i class="fa-brands fa-whatsapp"></i>
-                            <i class="fa-solid fa-phone"></i>
-                          </span>
-                          <span class="d-none"><?php if($user_phone) echo split_phone($user_phone); ?></span>
-                        </a>
-
                         <a href="javascript:void(0)" class="price-btn">
                           <span class="atribute-icon">
                             <i class="fa-solid fa-tag text-shadow-sm"></i>
@@ -105,6 +97,9 @@ get_header();
                             <a href="https://www.facebook.com/sharer/sharer.php?u=<?php if($user_url) echo $user_url; ?>" target="_blank" data-bs-toggle="tooltip" data-bs-title="Compartir en Facebook" data-bs-placement="top" data-bs-custom-class="custom-tooltip">
                               <i class="fa-brands fa-facebook-f"></i>
                             </a>
+                            <a href="https://api.whatsapp.com/send?text=<?php if($user_url) echo $share_text . '%20' . $user_url; ?>" target="_blank" data-bs-toggle="tooltip" data-bs-title="Compartir por Whatsapp" data-bs-placement="top" data-bs-custom-class="custom-tooltip">
+                              <span class="atribute-icon position-relative"><i class="fa-brands fa-whatsapp"></i><i class="fa-solid fa-phone"></i></span>
+                            </a>
 
                           </div>
                         </div>
@@ -113,9 +108,14 @@ get_header();
                     </div>
 
                         
-                    <h5 class="card-title nombre text-white mb-0 text-shadow-sm"><?php if($user_name) echo $user_name; ?> 
-                      <a href="https://api.whatsapp.com/send?text=<?php if($user_url) echo $share_text . '%20' . $user_url; ?>" target="_blank" data-bs-toggle="tooltip" data-bs-title="Compartir por Whatsapp" data-bs-placement="top" data-bs-custom-class="custom-tooltip">
-                        <span class="atribute-icon position-relative"><i class="fa-brands fa-whatsapp"></i><i class="fa-solid fa-phone"></i></span>
+                    <h5 class="card-title nombre text-white mb-0 text-shadow-sm">
+                      <?php if($user_name) echo $user_name; ?> 
+                      <a href="https://api.whatsapp.com/send?phone=<?php echo $user_phone; ?>&text=Hola <?php if($user_name) echo $user_name; ?>, ¿cómo estás? me podrías contar de tu servicio porfavor" data-bs-toggle="tooltip" data-bs-title="LLámame" data-bs-placement="right" data-bs-custom-class="custom-tooltip"  data-bs-trigger="hover">
+                        <span class="atribute-icon position-relative text-shadow-sm">
+                          <i class="fa-brands fa-whatsapp"></i>
+                          <i class="fa-solid fa-phone"></i>
+                        </span>
+                        <span class="d-none"><?php if($user_phone) echo split_phone($user_phone); ?></span>
                       </a>
                     </h5>
 
