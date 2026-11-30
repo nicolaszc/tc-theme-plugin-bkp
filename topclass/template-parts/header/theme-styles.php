@@ -235,7 +235,7 @@
       background-image: -webkit-linear-gradient(180deg,  var(--header-primary-gradient-color ) 0%, var(--header-primary-gradient-color ) 70%, #950b43 100%)!important; 
       background-image: linear-gradient(180deg,  var(--header-primary-gradient-color ) 0%, var(--header-primary-gradient-color ) 70%, #950b43 100%)!important ; 
       filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='var(--header-primary-gradient-color )', endColorstr='var(--header-secondary-gradient-color)', GradientType=1)!important;
-
+      z-index: 1002;
     }
     #filter.show{
       opacity: 1;
