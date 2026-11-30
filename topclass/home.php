@@ -143,7 +143,6 @@ asort($used_districts);
 
 // Create a select dropdown for the used districts 
 echo '<div id="district-filter-group">';                            
-echo '<i class="fa-solid fa-location-dot"></i>';  
 echo  '<button class="btn btn-primary rounded-pill mx-2" type="input" data-value="*">Todas</button>';
 foreach ($used_districts as $value => $label) {
     echo '<button class="btn btn-primary rounded-pill me-2" type="input" data-value=".'. esc_attr($value) .'">' . esc_html($label) . '</button>';
