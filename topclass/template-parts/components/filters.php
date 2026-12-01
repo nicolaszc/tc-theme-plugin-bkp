@@ -1,7 +1,7 @@
 
 <div id="filter" class="w-100 position-absolute top-0 d-block">  
     <div class="container">  
-        <div class="filters-panel shadow-sm py-3 px-2">
+        <div class="filters-panel shadow-sm pt-5 pb-3 px-3">
             <div class="row justify-content-between">                
                 <div class="col-md-4">   
 
