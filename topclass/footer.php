@@ -112,7 +112,7 @@ defined('ABSPATH') || exit;
     ?>
     <!-- /Smoke -->
     <!-- Fixed bottom actions menu -->
-    <div class="position-fixed bottom-actions-menu">
+    <div class="position-fixed bottom-actions-menu" style="z-index: 1000;">
 
       <!-- To top button -->
       <a href="#" class="d-flex justify-content-center align-items-center shadow to-top-button bottom-actions-btn sub-menu-btn" aria-label="Return to top">
