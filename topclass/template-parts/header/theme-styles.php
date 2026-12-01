@@ -250,7 +250,7 @@
       height: 0;
     }
     #sticky-comments{
-      background: none;
+      background: none !important;
     }
     /* Footer Styles */
     <?php if(!is_checkout()) { ?>
