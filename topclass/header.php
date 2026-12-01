@@ -160,12 +160,12 @@ defined('ABSPATH') || exit;
         <div class="position-fixed w-100 bkg-gradient top-0 z-2 pe-none" style="height: 50vh"></div> 
       <?php endif; ?> 
 
-      <div id="main-container" class="pt-0">  
+      <div id="main-container" class="pt-0 mt-0">  
 
-        <div class="blur-bg-container" style="backdrop-filter: blur(8px); z-index: 1000; padding-top: 20px;">
+        <div class="blur-bg-container" style="backdrop-filter: blur(8px); z-index: 1000;">
           
-          <div class="top-box-footer text-center"></div>   
-           
+          <div class="header-down-gradient text-center"></div>   
+
           <?php if(is_front_page()):  
             get_template_part('template-parts/components/filters');
             get_template_part('template-parts/components/moods');
