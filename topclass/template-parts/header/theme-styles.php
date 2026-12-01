@@ -215,6 +215,21 @@
         background: linear-gradient(180deg, var(--header-primary-gradient-color) 90px, var(--header-secondary-gradient-color) 100%)!important; 
         filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='var(--header-primary-gradient-color )', endColorstr='var(--header-secondary-gradient-color)', GradientType=1)!important;
       }
+
+      .header-down-gradient {
+        position: sticky;
+        pointer-events: none;
+        top: 90px;
+        width: 100vw;
+        z-index: 1000;
+        transition: all 1s;
+        max-width: 100vw;
+        height: 70px;
+        background-image: -moz-linear-gradient(180deg, var(--header-primary-gradient-color) 0%, var(--header-secondary-gradient-color) 100%) !important;
+        background-image: -webkit-linear-gradient(180deg, var(--header-primary-gradient-color) 0%, var(--header-secondary-gradient-color) 100%) !important;
+        background-image: linear-gradient(180deg, var(--header-primary-gradient-color) 0%, var(--header-secondary-gradient-color) 100%) !important;
+        filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="var(--header-primary-gradient-color )", endColorstr="var(--header-secondary-gradient-color)", GradientType=1) !important;
+      }
       /* .filter-open-box{
         height:180px !important;
         background-image: -moz-linear-gradient(180deg, var(--header-primary-gradient-color ) 30%, var(--header-secondary-gradient-color) 100%)!important; 
