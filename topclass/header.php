@@ -146,6 +146,9 @@ defined('ABSPATH') || exit;
           </div>
         </div>
         
+        <?php if(is_front_page()):  
+            get_template_part('template-parts/components/filters');
+          endif; ?>
       </header>
 
       <?php
@@ -167,7 +170,6 @@ defined('ABSPATH') || exit;
           <div class="header-down-gradient text-center"></div>   
 
           <?php if(is_front_page()):  
-            get_template_part('template-parts/components/filters');
             get_template_part('template-parts/components/moods');
           endif; ?>
 

@@ -1,5 +1,5 @@
 
-<div id="filter" class="w-100 position-absolute top-0 d-block">  
+<div id="filter" class="w-100 position-absolute d-block">  
     <div class="container">  
         <div class="filters-panel shadow-sm pt-5 pb-3 px-4">
             <div class="row justify-content-between pb-3">                

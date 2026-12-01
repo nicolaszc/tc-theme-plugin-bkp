@@ -224,7 +224,7 @@
         z-index: 1000;
         transition: all 1s;
         max-width: 100vw;
-        height: 70px;
+        height: 50px;
         background-image: -moz-linear-gradient(180deg, var(--header-primary-gradient-color) 0%, var(--header-secondary-gradient-color) 100%) !important;
         background-image: -webkit-linear-gradient(180deg, var(--header-primary-gradient-color) 0%, var(--header-secondary-gradient-color) 100%) !important;
         background-image: linear-gradient(180deg, var(--header-primary-gradient-color) 0%, var(--header-secondary-gradient-color) 100%) !important;
@@ -247,11 +247,13 @@
       transition: all 0.5s;
       margin-bottom: 0;
       z-index: 1002;
+      top: 0;
     }
     #filter.show{
       opacity: 1;
       height: auto;
       margin-bottom: 1rem;
+      top: 90px;
     }
     #filter .container .filters-panel {
       background-image: -moz-linear-gradient(180deg, var(--header-primary-gradient-color ) 0%, var(--header-primary-gradient-color ) 70%, #950b43 100%)!important; 
