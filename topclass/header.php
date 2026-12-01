@@ -161,9 +161,11 @@ defined('ABSPATH') || exit;
       <?php endif; ?> 
 
       <div id="main-container" class="pt-0">  
-      <div class="top-box-footer text-center"></div>
 
         <div class="blur-bg-container" style="backdrop-filter: blur(8px); z-index: 1000; padding-top: 20px;">
+          
+          <div class="top-box-footer text-center"></div>   
+           
           <?php if(is_front_page()):  
             get_template_part('template-parts/components/filters');
             get_template_part('template-parts/components/moods');
