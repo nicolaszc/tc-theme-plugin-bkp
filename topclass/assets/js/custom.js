@@ -179,7 +179,7 @@ jQuery(function ($) {
     $('.page-template-page-modelo .footer-bubbles').css('height', Math.round(profileContentHeight));
 
   }else{
-    var bannerHeight = ($('.swiper-wrapper').height());
+    var bannerHeight = ($('#main-swiper').height());
     
     var totalHeight = bannerHeight+180;
     var homeContentHeight = ($('html').height()) - bannerHeight;   
