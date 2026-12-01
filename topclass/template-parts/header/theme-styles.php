@@ -252,10 +252,12 @@
     /* Footer Styles */
     <?php if(!is_checkout()) { ?>
     #footer{
-      background: -moz-linear-gradient(0deg,  var(--body-primary-gradient-color) 0%, var(--body-secondary-gradient-color) 100%);  
+      /*background: -moz-linear-gradient(0deg,  var(--body-primary-gradient-color) 0%, var(--body-secondary-gradient-color) 100%);  
       background: -webkit-linear-gradient(0deg,  var(--body-primary-gradient-color) 0%, var(--body-secondary-gradient-color) 100%); 
       background: linear-gradient(0deg,  var(--body-primary-gradient-color) 0%, var(--body-secondary-gradient-color) 100%); 
-    }
+      */
+      }
+
     <?php } ?>
    
 
