@@ -98,7 +98,7 @@ defined('ABSPATH') || exit;
           </div>
       </footer>
       <!-- /Footer -->
-     </div><!-- /Blur Container Down -->
+     </div><!-- /Blur BG Container -->
     </div><!-- /Main Container -->
     <!-- Smoke -->
     <?php 

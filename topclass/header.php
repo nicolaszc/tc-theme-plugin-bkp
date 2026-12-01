@@ -162,7 +162,7 @@ defined('ABSPATH') || exit;
       <?php endif; ?> 
 
       <div id="main-container">  
-        <div class="blur-container" style="backdrop-filter: blur(8px); z-index: 1000;">
+        <div class="blur-bg-container" style="backdrop-filter: blur(8px); z-index: 1000;">
           <?php if(is_front_page()):  
             get_template_part('template-parts/components/filters');
             get_template_part('template-parts/components/moods');
