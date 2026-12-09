@@ -60,69 +60,70 @@ get_header();
                 </div>
                
                 <div class="card-body position-absolute w-100 d-flex align-items-start justify-content-between flex-column">
-                  
-                    <div class="card-text d-flex align-items-center">
+                    <h5 class="card-title nombre text-white mb-0 d-flex justify-content-center align-items-center w-100">
 
-                      <p class="card-district text-light mb-0 me-2 text-shadow-sm"><?php if($user_district) echo esc_attr($user_district['label']); ?></p>
-                      
-                      <div class="card-actions position-relative d-flex">   
-
-                        <a href="javascript:void(0)" class="price-btn">
-                          <span class="atribute-icon">
-                            <i class="fa-solid fa-tag text-shadow-sm"></i>
-                          </span>
-                          <span class="precio d-none">CLP$ <?php if($user_price) echo ' '.number_format($user_price, 0, ',', '.').' '; ?> /hr</span>
-                        </a>
- 
-                        <?php if($user_shows_map) { ?>
-                          <a href="#home-page-map" class="glightbox card-map-trigger" data-bs-toggle="tooltip" data-bs-title="Ver ubicación" data-bs-placement="top" data-bs-custom-class="custom-tooltip" data-bs-trigger="hover" data-lat="<?php if ($user_google_map['lat']) echo esc_attr($user_google_map['lat']); ?>" data-lng="<?php if ($user_google_map['lng']) echo esc_attr($user_google_map['lng']); ?>" data-type="inline">
-                            <span class="atribute-icon">  
-                              <i class="fa-solid fa-location-dot text-shadow-sm"></i>
-                            </span>
-                          </a> 
-                        <?php } ?>
-
-                        <div class="share-container position-relative">
-
-                          <a href="javascript:void(0)" class="share-btn">
-                            <i class="fa-solid fa-share text-shadow-sm iconOpen"></i>
-                            <i class="fa-solid fa-xmark iconClose d-none"></i>
-                          </a>
-
-                          <div class="invisible share-rrss d-flex position-absolute shadow-sm px-1">
-                            
-                            <a href="<?php echo 'https://twitter.com/intent/tweet?text=' .$share_text. '&url='. $user_url; ?>" target="_blank" data-bs-toggle="tooltip" data-bs-title="Compartir en Twitter" data-bs-placement="top" data-bs-custom-class="custom-tooltip">
-                              <i class="fa-brands fa-x-twitter"></i>
-                            </a>
-                            <a href="https://www.facebook.com/sharer/sharer.php?u=<?php if($user_url) echo $user_url; ?>" target="_blank" data-bs-toggle="tooltip" data-bs-title="Compartir en Facebook" data-bs-placement="top" data-bs-custom-class="custom-tooltip">
-                              <i class="fa-brands fa-facebook-f"></i>
-                            </a>
-                            <a href="https://api.whatsapp.com/send?text=<?php if($user_url) echo $share_text . '%20' . $user_url; ?>" target="_blank" data-bs-toggle="tooltip" data-bs-title="Compartir por Whatsapp" data-bs-placement="top" data-bs-custom-class="custom-tooltip">
-                              <span class="atribute-icon position-relative"><i class="fa-brands fa-whatsapp"></i><i class="fa-solid fa-phone"></i></span>
-                            </a>
-
-                          </div>
-                        </div>
-
-                      </div>
-                    </div>
-
+                      <a class="me-1 pe-auto d-flex" href="https://api.whatsapp.com/send?phone=<?php echo $user_phone; ?>&text=Hola <?php if($user_name) echo $user_name; ?>, ¿cómo estás? me podrías contar de tu servicio porfavor" target="_blank">
                         
-                    <h5 class="card-title nombre text-white mb-0 text-shadow-sm">
-                      <?php if($user_name) echo $user_name; ?> 
-                      <a href="https://api.whatsapp.com/send?phone=<?php echo $user_phone; ?>&text=Hola <?php if($user_name) echo $user_name; ?>, ¿cómo estás? me podrías contar de tu servicio porfavor" data-bs-toggle="tooltip" data-bs-title="LLámame" data-bs-placement="right" data-bs-custom-class="custom-tooltip"  data-bs-trigger="hover">
-                        <span class="atribute-icon position-relative text-shadow-sm">
+                        <span class="atribute-icon position-relative me-1">
                           <i class="fa-brands fa-whatsapp"></i>
                           <i class="fa-solid fa-phone"></i>
                         </span>
+
                         <span class="d-none"><?php if($user_phone) echo split_phone($user_phone); ?></span>
+                        <span><?php if($user_name) echo $user_name; ?> </span>
+
                       </a>
+                
                     </h5>
 
-                    <!-- <a href="<?php if($user_url) echo $user_url ;?>" class="btn btn-primary rounded-pill px-4 cta">CONÓCEME</a> -->
+                    <div class="card-text d-flex align-items-center justify-content-center w-100">
+                      
+                      <div class="card-actions position-relative d-flex mt-2"> 
 
-                    
-                    
+                        <?php if($user_shows_map) { ?>
+
+                          <a href="#home-page-map" class="glightbox card-map-trigger d-flex w-100 ps-3 pe-2 rounded-start-pill" style="background: rgba(255, 255, 255, .25); font-size: .75rem; margin-right: 1px; cursor: pointer;" data-lat="<?php if ($user_google_map['lat']) echo esc_attr($user_google_map['lat']); ?>" data-lng="<?php if ($user_google_map['lng']) echo esc_attr($user_google_map['lng']); ?>" data-type="inline">                            
+                            <i class="fa-solid fa-location-dot pe-none" style="font-size: 1rem"></i>                      
+                            <span class="action-label pe-none show"><?php if($user_district) echo esc_attr($user_district['label']); ?></span>
+                          </a> 
+                          
+                        <?php }else { ?>
+
+                          <span class="card-map-icon d-flex align-items-center w-100 ps-3 pe-2 rounded-start-pill" style="background: rgba(255, 255, 255, .25); font-size: .75rem; margin-right: 1px; cursor: pointer;" >                            
+                            <i class="fa-solid fa-location-dot pe-none" style="font-size: 1rem"></i>                      
+                            <span class="action-label pe-none show"><?php if($user_district) echo esc_attr($user_district['label']); ?></span> 
+                          </span>
+
+                        <?php } ?>
+
+                        <a href="javascript:void(0)" class="price-btn px-2" style="background: rgba(255, 255, 255, .25); font-size: .75rem; margin-right: 1px;">
+
+                          <span class="atribute-icon pe-none">
+                            <i class="fa-solid fa-tag pe-none"></i>
+                          </span>
+                          <span class="action-label pe-none">$<span class="precio"><?php if($user_price) echo number_format($user_price, 0, ',', '.'); ?></span>/hr</span>
+
+                        </a>
+
+                      
+
+                          <div class="share-btn d-flex align-items-center ps-2 pe-3 rounded-end-pill" style="background: rgba(255, 255, 255, .25); font-size: .75rem; cursor: pointer;">
+                            <i class="fa-solid fa-share iconOpen pe-none" style="font-size: 1rem"></i>
+                            <span class="share-options action-label d-flex">
+                              <a class="text-white ms-2" href="<?php echo 'https://twitter.com/intent/tweet?text=' .$share_text. '&url='. $user_url; ?>" target="_blank" >
+                                <i class="fa-brands fa-x-twitter pe-none" style="font-size: 1rem; opacity: .5"></i>
+                              </a>
+                              <a class="text-white mx-2" href="https://www.facebook.com/sharer/sharer.php?u=<?php if($user_url) echo $user_url; ?>" target="_blank" >
+                                <i class="fa-brands fa-telegram pe-none" style="font-size: 1.1rem; opacity: .5"></i>
+                              </a>
+                              <a class="text-white me-1" href="https://api.whatsapp.com/send?text=<?php if($user_url) echo $share_text . '%20' . $user_url; ?>" target="_blank" >
+                                <i class="fa-brands fa-whatsapp pe-none text-white position-relative" style="font-size: 1.2rem; opacity: .5"></i>
+                              </a>
+                            </span>
+                          </div>                     
+
+                      </div>
+                    </div>
                   
                 </div>
               </div> 
@@ -137,8 +138,11 @@ get_header();
       </div>  
       <div class="<?php echo (is_mobile_device()) ?  'swiper-button-next opacity-50':'d-none' ?>"><i class="fa-solid fa-chevron-right"></i></div>
       <div class="<?php echo (is_mobile_device()) ?  'swiper-button-prev ms-3 opacity-50':'d-none' ?>"><i class="fa-solid fa-chevron-left"></i></div>     
+    
+      
+
     </div>
-   
+    
 <?php
 asort($used_districts); 
 

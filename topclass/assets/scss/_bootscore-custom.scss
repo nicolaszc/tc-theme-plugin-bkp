@@ -1919,7 +1919,7 @@ span{
     box-shadow: 0 .75rem .75rem rgb(from var(--dark-color) r g b / 0)!important;
     &:has(.form-control:focus){               
         box-shadow: 0 .75rem .75rem rgb(from var(--dark-color) r g b / 0)!important;
-        scale: 1.05;
+        scale: 1.025;
     }  
 }
 
@@ -2293,7 +2293,7 @@ span{
     scale: .9;
     z-index: 3;
     right: 0;
-    opacity: .625;
+    opacity: 1;
 }
 footer{
     width: 100vw;

@@ -230,30 +230,63 @@
         background-image: linear-gradient(180deg, var(--header-primary-gradient-color) 0%, var(--header-secondary-gradient-color) 100%) !important;
         filter: progid:DXImageTransform.Microsoft.gradient(startColorstr="var(--header-primary-gradient-color )", endColorstr="var(--header-secondary-gradient-color)", GradientType=1) !important;
       }
-      /* .filter-open-box{
-        height:180px !important;
-        background-image: -moz-linear-gradient(180deg, var(--header-primary-gradient-color ) 30%, var(--header-secondary-gradient-color) 100%)!important; 
-        background-image: -webkit-linear-gradient(180deg, var(--header-primary-gradient-color ) 30%, var(--header-secondary-gradient-color) 100%)!important; 
-        background-image: linear-gradient(180deg, var(--header-primary-gradient-color ) 30%, var(--header-secondary-gradient-color) 100%)!important ; 
-        filter: progid:DXImageTransform.Microsoft.gradient(startColorstr='var(--header-primary-gradient-color )', endColorstr='var(--header-secondary-gradient-color)', GradientType=1)!important;
 
+     .card .card-body .card-actions a, 
+     .card .card-body .card-actions .card-map-icon,  
+     .card .card-body .card-actions .share-btn{
+      height: 1.675rem!important;
+      width: auto!important;
+      transition: all .5s!important;
+     }
+      .card .card-body h5 a{
+        transition: all .5s!important;
       }
-      .filter-open-main{
-        margin-top: -180px !important;
-      } */
+     .card .card-body .card-actions a:hover{
+          transform : scale(1)!important;
+     }
+     .card .card-body .card-actions a.card-map-trigger:hover,
+     .card .card-body .card-actions span.card-map-icon:hover,
+     .card .card-body .card-actions a.price-btn:hover,
+     .card .card-body .card-actions div.share-btn:hover
+     {
+          background: rgba(0, 0, 0, .25)!important;
+     }
+     .card-map-trigger span.action-label, .card-map-icon span.action-label, .price-btn span.action-label, .share-btn span.action-label{
+      width: 0!important;
+      display: block;
+      overflow: hidden;    
+      white-space: nowrap;
+     }
+    .card-map-trigger span.action-label.show, .card-map-icon span.action-label.show, .price-btn span.action-label.show, .share-btn span.action-label.show{
+      width: 100%!important;
+      margin-left: 4px;
+      transition: all .5s;
+     }
+    .share-btn i:after{
+      content:''!important;
+    }
+    .card .card-body .card-actions .share-btn span.action-label a:hover{
+          transform : scale(1.15)!important;
+          color: #FFF;
+    }
+    .share-btn span.action-label a:hover i{
+          opacity: 1!important;
+          
+    }
+    .card .card-body .card-title.nombre {
+       transition: all .5s;
+    }
     #filter{
       opacity: 0;
       height:0;
       transition: all 0.5s;
       margin-bottom: 0;
-      z-index: 1002;
-      top: 0;
+      top: 90px;
     }
     #filter.show{
       opacity: 1;
       height: auto;
       margin-bottom: 1rem;
-      top: 90px;
     }
     #filter .container .filters-panel {
       background-image: -moz-linear-gradient(180deg, var(--header-primary-gradient-color ) 0%, var(--header-primary-gradient-color ) 70%, #950b43 100%)!important; 

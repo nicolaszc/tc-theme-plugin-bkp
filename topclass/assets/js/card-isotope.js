@@ -71,14 +71,15 @@ jQuery(function ($){
           }
 
           // Isotope filter items on dropdown
-          $('#district-filter-dropdown').on( 'click', 'button', function() {
+          $('.filter-group').on( 'click', 'button', function() {
             var filterValue = $(this).attr('data-value');
             filterValue = filterValue;
             $grid.isotope({ filter: filterValue });
           });
 
           // Isotope sort
-          $('.card-sort-dropdown ul').on( 'click', 'button', function() {
+          $('.sort-group').on( 'click', 'button', function() {
+            console.log($(this).attr('data-value'))
             var sortByValue = $(this).attr('data-value');;
             $grid.isotope({ sortBy: sortByValue });
           });
