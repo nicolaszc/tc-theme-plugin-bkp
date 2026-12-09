@@ -153,44 +153,35 @@ jQuery(function ($) {
     console.log('filter')
         if($('#filter').hasClass('is-open')){
             $('#filter').removeClass('is-open show');
+            $('#filter').addClass('pe-none');
             //$('#main-container').removeClass('filter-open-main')
             //$('.top-box-footer').removeClass('filter-open-box')
         }else{
             $('#filter').addClass('is-open show');
+            $('#filter').removeClass('pe-none');
             //$('#main-container').addClass('filter-open-main')
             //$('.top-box-footer').addClass('filter-open-box')
         }
 
     });
 
-    $('.card').on('click', '.share-btn', function() {
+    
 
-        // Encuentra la caja de los tres iconos dentro de la misma card
-        var sharebox = $(this).closest('.share-container').find('.share-rrss');
-        var card_target = $(this).closest('.card-wrapper');
-       /*  var iconOpen = $(this).find('.iconOpen');
-        var iconClose = $(this).find('.iconClose'); */
-        
-        // Verifica si la caja de iconos está oculta o visible
-        if (sharebox.hasClass('invisible')) {
-            $('.share-rrss').addClass('invisible'); // Oculta todos los iconos
-            $('.card-wrapper').removeClass('z-1').addClass('z-0');
-            //$('.share-btn .iconOpen').removeClass('d-none');    // Muestra el primer icono de todos
-            //$('.share-btn .iconClose').addClass('d-none');       // Oculta el segundo icono de todos
-            
-            sharebox.removeClass('invisible'); // Muestra los iconos
-            card_target.removeClass('z-0').addClass('z-1');
-            //iconOpen.addClass('d-none');           // Oculta el primer icono
-            //iconClose.removeClass('d-none');        // Muestra el segundo icono
-        } else {
-            
-            sharebox.addClass('invisible'); // Oculta los iconos
-            card_target.removeClass('z-1').addClass('z-0');
-            //iconOpen.removeClass('d-none');    // Muestra el primer icono
-            //iconClose.addClass('d-none');       // Oculta el segundo icono
+    $('.card-map-trigger, .card-map-icon, .price-btn, .share-btn').hover(viewCardData).click(viewCardData);
+    function viewCardData(){
+        console.log('hover');
+        $(this).closest('.card').find('.action-label').removeClass('show');
+        if($(this).find('.action-label').hasClass('show')){
+            $(this).find('.action-label').removeClass('show');
+        }else{
+            $(this).find('.action-label').addClass('show');
         }
-
-    });
+        $(this).closest('.card').mouseleave(function(){
+            $(this).closest('.card').find('.action-label').removeClass('show');
+            $(this).closest('.card').find('.card-map-trigger .action-label').addClass('show');
+        })
+    }
+    
 
     var offset = $('header').offset().top;
     var bannerHeight = ($('.swiper-wrapper').height());
@@ -244,7 +235,7 @@ jQuery(function ($) {
         }
 
         // on scroll close filter dropdown       
-        $('#filters').removeClass('show');
+        $('#filter').removeClass('is-open show');
 
     })
 

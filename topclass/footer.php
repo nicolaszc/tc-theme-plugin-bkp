@@ -29,7 +29,7 @@ defined('ABSPATH') || exit;
             <img src="<?php echo get_stylesheet_directory_uri() ?>/assets/img/svg/silueta-desktop.svg" />
           </div>
           <!-- /Silueta -->
-          <div style="backdrop-filter: blur(8px); z-index: 2; position: relative">
+          <div style="z-index: 2; position: relative">
             <h6 class="text-center text-light fw-medium">Partners</h6>
             <?php 
               get_template_part('template-parts/components/partners');
@@ -39,8 +39,9 @@ defined('ABSPATH') || exit;
               get_template_part('template-parts/components/top-banner');   
             endif;  
             ?> 
+            </div>
             <!-- Footer Gradient -->  
-            <div class="<?php if(!is_checkout()) { ?>footer-gradient<?php } ?>">
+            <div class="<?php if(!is_checkout()) { ?>footer-gradient<?php } ?>" style="z-index: 4; position: relative" >
               <div class="container">  
                 <div class="row mt-5 text-light justify-content-center">
 
@@ -82,20 +83,20 @@ defined('ABSPATH') || exit;
                   <!-- /Footer links -->
                 </div>
                   <!-- Footer copy -->
-            <div class="footer-copy">
-              <div class="text-body-secondary pb-2 text-center footer-info">            
-                <div class="container footer-info">
-                  <?php global $site_cat; ?>
-                  <div class="small copyright text-light notranslate" translate="no"><span class="cr-symbol">&copy;</span>&nbsp;<?= date('Y'); ?> TopclassClub&nbsp; - &nbsp;<?php echo $_SERVER['HTTP_HOST'] ?>
+                <div class="footer-copy">
+                  <div class="text-body-secondary pb-2 text-center footer-info">            
+                    <div class="container footer-info">
+                      <?php global $site_cat; ?>
+                      <div class="small copyright text-light notranslate" translate="no"><span class="cr-symbol">&copy;</span>&nbsp;<?= date('Y'); ?> TopclassClub&nbsp; - &nbsp;<?php echo $_SERVER['HTTP_HOST'] ?>
+                    </div>
+                    </div>
+                  </div>
                 </div>
-                </div>
-              </div>
-            </div>
-            <!-- /Footer copy -->
+                <!-- /Footer copy -->
               </div>
             </div>
             <!-- /Footer Gradient -->
-          </div>
+          
       </footer>
       <!-- /Footer -->
      </div><!-- /Blur BG Container -->

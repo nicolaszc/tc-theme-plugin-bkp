@@ -1,5 +1,5 @@
 
-<div id="filter" class="w-100 position-absolute d-block">  
+<div id="filter" class="w-100 position-absolute d-block pe-none">  
     <div class="container">  
         <div class="filters-panel shadow-sm pt-5 pb-3 px-4">
             <div class="row justify-content-between pb-3">                
@@ -15,10 +15,10 @@
 
                     <h6 class="text-white mb-3">Ordenar por <i class="fa-solid fa-arrow-up-wide-short"></i></h6>
                     <div class="text-white button-group sort-group">                   
-                        <button class="btn btn-primary rounded-pill ms-2 mb-3" type="input" data-value="nombre">Nombre</button>
-                        <button class="btn btn-primary rounded-pill ms-2 mb-3" type="input" data-value="precio_ma">Precio Mayor</button>
-                        <button class="btn btn-primary rounded-pill ms-2 mb-3" type="input" data-value="precio_me">Precio Menor</button>
-                        <button class="btn btn-primary rounded-pill ms-2 mb-3" type="input" data-value="random" checked>Aleatorio</button>
+                        <button class="btn btn-primary rounded-pill ms-2 mb-3" data-value="nombre">Nombre</button>
+                        <button class="btn btn-primary rounded-pill ms-2 mb-3" data-value="precio_ma">Precio Mayor</button>
+                        <button class="btn btn-primary rounded-pill ms-2 mb-3" data-value="precio_me">Precio Menor</button>
+                        <button class="btn btn-primary rounded-pill ms-2 mb-3" data-value="random" checked>Aleatorio</button>
                     </div>              
                     
                 </div> 

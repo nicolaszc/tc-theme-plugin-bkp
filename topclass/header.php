@@ -57,7 +57,7 @@ defined('ABSPATH') || exit;
 
       <header id="masthead" class="site-header">
 
-        <nav id="nav-main" class="navbar <?= apply_filters('bootscore/class/header/navbar/breakpoint', 'navbar-expand-lg tc-nav'); ?>">
+        <nav id="nav-main" class="navbar z-2 <?= apply_filters('bootscore/class/header/navbar/breakpoint', 'navbar-expand-lg tc-nav'); ?>">
           <div class="<?= apply_filters('bootscore/class/container', 'container-fluid main-nav', 'header'); ?>">             
             <?php get_template_part('template-parts/components/logo-tc');  ?>
 
@@ -162,12 +162,23 @@ defined('ABSPATH') || exit;
       <?php if(!is_front_page()): ?>
         <div class="position-fixed w-100 bkg-gradient top-0 z-2 pe-none" style="height: 50vh"></div> 
       <?php endif; ?> 
+      
+      <?php if(is_front_page()): ?>
+        <div class="position-fixed" style="top: 60vh; left: 0%; z-index: 1021; transform: rotate(90deg); transform-origin: left bottom">
+          <button class="btn btn-outline-light border-0 px-3" id="filter-btn" style="height: 36px;background: rgb(from var(--light-color) r g b / 0.125);color: var(--light-color); border-bottom-left-radius: 0; border-bottom-right-radius: 0; font-weight: 200">
+              Servicios
+          </button>
+          <button class="btn btn-outline-light border-0 ms-1 px-3" id="filter-btn" style="height: 36px;background: rgb(from var(--light-color) r g b / 0.125);color: var(--light-color); border-bottom-left-radius: 0; border-bottom-right-radius: 0; font-weight: 200">
+              Contenido
+          </button>
+        </div>
+      <?php endif; ?> 
 
       <div id="main-container" class="pt-0 mt-0">  
 
         <div class="blur-bg-container" style="backdrop-filter: blur(8px); z-index: 1000;">
           
-          <div class="header-down-gradient text-center"></div>   
+          <div class="header-down-gradient text-center"></div>           
 
           <?php if(is_front_page()):  
             get_template_part('template-parts/components/moods');
