@@ -39,31 +39,46 @@ def _timecode(seconds):
 
 def _preview_paths(original_key):
     parts = original_key.lstrip("/").split("/")
-    if len(parts) < 3 or parts[1] != "private":
-        raise ValueError(f"La ruta original no tiene el formato <site>/private/...: {original_key}")
+    if parts[0] == "dev":
+        if len(parts) < 4 or parts[2] != "private":
+            raise ValueError(
+                f"La ruta original no tiene el formato dev/<site>/private/...: {original_key}"
+            )
+        parts[2] = "public"
+        site = parts[1]
+        is_dev = True
+    else:
+        if len(parts) < 3 or parts[1] != "private":
+            raise ValueError(
+                f"La ruta original no tiene el formato <site>/private/...: {original_key}"
+            )
+        parts[1] = "public"
+        site = parts[0]
+        is_dev = False
 
-    parts[1] = "public"
     source_name = parts[-1]
     stem = os.path.splitext(source_name)[0]
     public_directory = "/".join(parts[:-1])
     preview_key = f"{public_directory}/{stem}_preview.mp4"
     destination = f"s3://{BUCKET_NAME}/{public_directory}/{stem}"
-    site = parts[0]
-    return preview_key, destination, site
+    return preview_key, destination, site, is_dev
 
 
-def _site_rest_url(site):
-    base_urls = {
-        "girls": os.environ.get("WP_GIRLS_BASE_URL", "https://girls.topclassclub.com"),
-        "trans": os.environ.get("WP_TRANS_BASE_URL", "https://trans.topclassclub.com"),
-    }
-    base_url = base_urls.get(site)
+def _site_rest_url(site, is_dev=False):
+    if is_dev:
+        base_url = os.environ.get("WP_DEV_BASE_URL", "https://api-dev.topclassclub.com")
+    else:
+        base_urls = {
+            "girls": os.environ.get("WP_GIRLS_BASE_URL", "https://girls.topclassclub.com"),
+            "trans": os.environ.get("WP_TRANS_BASE_URL", "https://trans.topclassclub.com"),
+        }
+        base_url = base_urls.get(site)
     if not base_url:
         raise ValueError(f"No existe una URL WordPress configurada para el sitio {site!r}.")
     return base_url.rstrip("/") + "/wp-json/topclass/v1/video-preview"
 
 
-def _publish_preview(product_id, preview_url, duration_ms, site):
+def _publish_preview(product_id, preview_url, duration_ms, site, is_dev=False):
     if not PREVIEW_TOKEN:
         raise RuntimeError("Falta la variable TOPCLASS_PREVIEW_API_TOKEN en la Lambda.")
 
@@ -73,7 +88,7 @@ def _publish_preview(product_id, preview_url, duration_ms, site):
         "duration_ms": int(duration_ms),
     }).encode("utf-8")
     request = urllib.request.Request(
-        _site_rest_url(site),
+        _site_rest_url(site, is_dev=is_dev),
         data=payload,
         method="POST",
         headers={
@@ -172,7 +187,7 @@ def _start_preview_job(event, detail, user_metadata, original_key):
 
     final_duration_ms = _output_duration_ms(detail)
     source_duration_ms = max(0, final_duration_ms - INTRO_OUTRO_OVERHEAD_MS)
-    preview_key, destination, site = _preview_paths(original_key)
+    preview_key, destination, site, is_dev = _preview_paths(original_key)
 
     endpoint_url = os.environ["MEDIACONVERT_ENDPOINT"]
     role_arn = os.environ["MEDIACONVERT_ROLE_ARN"]
@@ -214,14 +229,42 @@ def _finish_preview(user_metadata, original_key):
     if not product_id.isdigit() or not final_duration_ms or not preview_key:
         raise ValueError("El evento del preview no trae product_id, duración o preview_key.")
 
-    _, _, site = _preview_paths(original_key)
+    _, _, site, is_dev = _preview_paths(original_key)
     preview_url = f"{CLOUDFRONT_DOMAIN}/{preview_key.lstrip('/')}"
-    _publish_preview(product_id, preview_url, final_duration_ms, site)
+    _publish_preview(product_id, preview_url, final_duration_ms, site, is_dev=is_dev)
 
     # Solo se elimina el original después de que WordPress confirme que guardó el post meta.
     s3_client.delete_object(Bucket=BUCKET_NAME, Key=original_key)
     print(f"Preview guardado y original eliminado: s3://{BUCKET_NAME}/{original_key}")
     return {"statusCode": 200, "body": "Preview publicado y original eliminado"}
+
+
+def _finish_public_watermark(user_metadata, original_key):
+    temp_output_key = str(user_metadata.get("temp_output_key", "")).lstrip("/")
+    bucket = str(user_metadata.get("bucket", "") or BUCKET_NAME)
+    if not temp_output_key or not temp_output_key.startswith("_wm_tmp/"):
+        raise ValueError(f"temp_output_key inválido para public_watermark: {temp_output_key!r}")
+
+    target_key = (
+        original_key
+        if original_key.lower().endswith(".mp4")
+        else os.path.splitext(original_key)[0] + ".mp4"
+    )
+    s3_client.copy_object(
+        Bucket=bucket,
+        CopySource={"Bucket": bucket, "Key": temp_output_key},
+        Key=target_key,
+        MetadataDirective="REPLACE",
+        ContentType="video/mp4",
+        CacheControl="public, max-age=31536000",
+        Metadata={"watermarked": "true"},
+    )
+    s3_client.delete_object(Bucket=bucket, Key=temp_output_key)
+    if target_key != original_key:
+        s3_client.delete_object(Bucket=bucket, Key=original_key)
+
+    print(f"Video público sellado publicado en s3://{bucket}/{target_key}")
+    return {"statusCode": 200, "body": "Video público con sello publicado"}
 
 
 def lambda_handler(event, context):
@@ -238,6 +281,8 @@ def lambda_handler(event, context):
         return {"statusCode": 200, "body": "Ignorado: falta original_file"}
 
     stage = user_metadata.get("processing_stage", "source")
+    if stage == "public_watermark":
+        return _finish_public_watermark(user_metadata, original_key)
     if stage == "preview":
         return _finish_preview(user_metadata, original_key)
     if stage == "source":

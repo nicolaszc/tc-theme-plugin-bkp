@@ -1,56 +1,44 @@
 import json
 import os
 import boto3
+from botocore.exceptions import ClientError
 import urllib.parse
-import struct
 
-def get_mp4_dimensions(s3_client, bucket, key):
-    """
-    Lee los offsets exactos del atomo 'tkhd' en archivos MP4 desde S3.
-    """
+PRIVATE_PREFIXES = (
+    "dev/trans/private/",
+    "dev/girls/private/",
+    "trans/private/",
+    "girls/private/",
+)
+
+
+def _is_private_key(key):
+    clean_key = key.lstrip("/")
+    if not clean_key or clean_key.endswith("/"):
+        return False
+    return any(clean_key.startswith(prefix) for prefix in PRIVATE_PREFIXES)
+
+
+def _site_from_key(key):
+    parts = key.lstrip("/").split("/")
+    if len(parts) >= 2 and parts[0].lower() == "dev":
+        candidate = parts[1].lower()
+    else:
+        candidate = parts[0].lower() if parts else ""
+    if candidate == "girls":
+        return "girls"
+    return "trans"
+
+
+def _resolve_asset_uri(s3_client, bucket, site, filename):
+    candidate_key = f"assets-converter/{site}/{filename}"
+    if site == "trans":
+        return f"s3://{bucket}/{candidate_key}"
     try:
-        head = s3_client.head_object(Bucket=bucket, Key=key)
-        file_size = head['ContentLength']
-        
-        # Revisamos los primeros 256KB y los últimos 256KB
-        ranges = [f'bytes=0-{min(262143, file_size - 1)}']
-        if file_size > 262144:
-            ranges.append(f'bytes={file_size - 262144}-{file_size - 1}')
-        
-        for r in ranges:
-            response = s3_client.get_object(Bucket=bucket, Key=key, Range=r)
-            data = response['Body'].read()
-            
-            pos = 0
-            while True:
-                pos = data.find(b'tkhd', pos)
-                if pos == -1:
-                    break
-                try:
-                    version = data[pos + 4]
-                    # Ajuste preciso de offsets según versión del track header
-                    if version == 1:
-                        w_offset = pos + 92
-                        h_offset = pos + 96
-                    else:
-                        w_offset = pos + 80
-                        h_offset = pos + 84
-                        
-                    if h_offset + 4 <= len(data):
-                        # Desplazamiento corregido usando división entera para evitar el formato roto de Markdown
-                        width = struct.unpack('>I', data[w_offset:w_offset+4])[0] // 65536
-                        height = struct.unpack('>I', data[h_offset:h_offset+4])[0] // 65536
-                        if width > 10 and height > 10:
-                            print(f"Dimensiones reales detectadas con éxito: {width}x{height}")
-                            return width, height
-                except Exception as inner_e:
-                    print(f"Error parseando tkhd en pos {pos}: {str(inner_e)}")
-                pos += 4
-    except Exception as e:
-        print(f"Error general al leer S3 para dimensiones: {str(e)}")
-        
-    # Fallback seguro
-    return 1280, 720
+        s3_client.head_object(Bucket=bucket, Key=candidate_key)
+        return f"s3://{bucket}/{candidate_key}"
+    except ClientError:
+        return f"s3://{bucket}/assets-converter/trans/{filename}"
 
 
 def lambda_handler(event, context):
@@ -60,10 +48,17 @@ def lambda_handler(event, context):
     for record in event['Records']:
         bucket = record['s3']['bucket']['name']
         key = urllib.parse.unquote_plus(record['s3']['object']['key'], encoding='utf-8')
-        
+
+        if not _is_private_key(key):
+            print(f"Ruta ignorada (no es private): {key}")
+            continue
+
         if not key.lower().endswith(('.mp4', '.mov', '.avi', '.m4v', '.webm')):
             print(f"El archivo {key} no es un video compatible o es un directorio, se omite.")
             continue
+
+        response = s3_client.head_object(Bucket=bucket, Key=key)
+        metadata = response['Metadata']
             
         print(f"Procesando video: {key} en el bucket: {bucket}")
         
@@ -79,57 +74,38 @@ def lambda_handler(event, context):
         output_destination = f"s3://{bucket}/{directorio_padre}/hls/{nombre_archivo}"
 
         # ==========================================
-        # OBTENER EL NOMBRE DESDE EL ARCHIVO
+        # DRECIBE ORIENTACIÓN Y RESOLUCIÓN
         # ==========================================
-        # 1. Extraer el nombre base sin carpetas (ej: "juan-perez-1")
-        file_name_only = os.path.basename(base_key)
+        width = int(metadata['width'])
+        height = int(metadata['height'])
 
-        # 2. Remover el número que agrega WordPress al final si es un duplicado
-        parts = file_name_only.split('-')
-        if parts and parts[-1].isdigit():
-            parts.pop()
+        # Directo: 1 si es portrait, 0 para cualquier otro caso (landscape)
+        is_portrait = 1 if metadata['orientation'] == 'portrait' else 0
+        site = _site_from_key(key)
 
-        # 3. Unir con espacios y poner Mayúsculas Iniciales (ej: "Juan Perez")
-        pretty_name = " ".join(parts).title()
-
-        # ==========================================
-        # CREAR ARCHIVO TEMPORAL DE CAPTIONS (IMSC)
-        # ==========================================
-        # 1. Leer la plantilla fija IMSC
-        obj = s3_client.get_object(Bucket=bucket, Key="assets-converter/creator_name.vtt")
-        template_content = obj['Body'].read().decode('utf-8')
-        
-        # 2. Reemplazar por el nombre limpio de WordPress en MAYÚSCULAS
-        creator_name_var = template_content.replace("##CREATOR_NAME##", pretty_name)
-
-        # 3. Guardar el IMSC temporal específico para este video
-        ttml_temporal_key = f"{base_key}_title.vtt"
-        s3_client.put_object(Bucket=bucket, Key=ttml_temporal_key, Body=creator_name_var)
-
-        # Esta es la ruta que le pasaremos a MediaConvert
-        creator_name_path_s3 = f"s3://{bucket}/{ttml_temporal_key}"
-
-        # ==========================================
-        # DETECCIÓN AUTOMÁTICA DE ORIENTACIÓN Y RESOLUCIÓN
-        # ==========================================
-        width, height = get_mp4_dimensions(s3_client, bucket, key)
-        
-        # Si el alto es mayor que el ancho, es portrait (vertical)
-        is_portrait = height > width
-        
-        logo_x = width - 55
-        logo_y = 15
-        
-        if is_portrait:
-            intro_path = "s3://tcc-s3-cdn/assets-converter/trans/intro-portrait.mp4"
-            outro_path = "s3://tcc-s3-cdn/assets-converter/trans/outro-portrait.mp4"
-            video_width = width
-            video_height = height
+        if width > 720:
+            logo_file = "watermark_1280.png"
+        elif 480 < width <= 720:
+            logo_file = "watermark_720.png"
         else:
-            intro_path = "s3://tcc-s3-cdn/assets-converter/trans/intro-landscape.mp4"
-            outro_path = "s3://tcc-s3-cdn/assets-converter/trans/outro-landscape.mp4"
-            video_width = width
-            video_height = height
+            logo_file = "watermark_480.png"
+
+        logo = _resolve_asset_uri(s3_client, bucket, site, logo_file)
+
+        logo_width = round(width * .1) if is_portrait else round(width * .05)
+        logo_height = logo_width
+        logo_x = width-(logo_width + 15)
+        logo_y = 15
+
+        if is_portrait:
+            intro_path = _resolve_asset_uri(s3_client, bucket, site, "intro-portrait.mp4")
+            outro_path = _resolve_asset_uri(s3_client, bucket, site, "outro-portrait.mp4")
+        else:
+            intro_path = _resolve_asset_uri(s3_client, bucket, site, "intro-landscape.mp4")
+            outro_path = _resolve_asset_uri(s3_client, bucket, site, "outro-landscape.mp4")
+
+        video_width = width
+        video_height = height
 
         # ==========================================
         # 2. CONFIGURACIÓN DEL JOB DE MEDIACONVERT
@@ -154,18 +130,22 @@ def lambda_handler(event, context):
                                 "Width": video_width,
                                 "Height": video_height,
                                 "ScalingBehavior": "DEFAULT",
-                                "Sharpness": 50,
+                                "Sharpness": 100,
                                 "CodecSettings": {
                                     "Codec": "H_264",
                                     "H264Settings": {
                                         "MaxBitrate": 2000000,
                                         "RateControlMode": "QVBR",
                                         "AdaptiveQuantization": "AUTO",
-                                        "SceneChangeDetect": "TRANSITION_DETECTION"
+                                        "SceneChangeDetect": "TRANSITION_DETECTION",
+                                        "Softness": 1,
+                                        "QvbrSettings": {
+                                            "QvbrQualityLevel": 10
+                                        }
                                     }
                                 },
                                 "AfdSignaling": "NONE",
-                                "RespondToAfd": "NONE"
+                                "RespondToAfd": "NONE"                              
                             },
                             "NameModifier": "-video"
                         },
@@ -191,7 +171,6 @@ def lambda_handler(event, context):
                             ],
                             "NameModifier": "-audio"
                         }
-                       
                     ],
                     "OutputGroupSettings": {
                         "Type": "CMAF_GROUP_SETTINGS",
@@ -207,18 +186,32 @@ def lambda_handler(event, context):
                             "FragmentLength": 2,
                             "SegmentControl": "SEGMENTED_FILES",
                             "MpdProfile": "MAIN_PROFILE",
-                            "DashManifestStyle": "FULL"
+                            "DashManifestStyle": "FULL",
+                            "WriteSegmentTimelineInRepresentation": "ENABLED",
+                            "SegmentLengthControl": "EXACT",
+                            "ManifestDurationFormat": "FLOATING_POINT",
+                            "MinFinalSegmentLength": 1
                         }
                     }
                 }
             ],
             "FollowSource": 2,
-            "Inputs": [
-                 {                
+            "Inputs": [ 
+                {
+                    "VideoGenerator": {
+                    "Duration": 1000
+                    }
+                },
+                {                
                     # Input 0: Intro Inicial mapeando tu nuevo formato nativo IMSC
                     "VideoSelector": {},
                     "TimecodeSource": "ZEROBASED",
                     "FileInput": intro_path
+                },
+                {
+                    "VideoGenerator": {
+                    "Duration": 1000
+                    }
                 },
                 {
                     "AudioSelectors": {
@@ -236,12 +229,12 @@ def lambda_handler(event, context):
                     "ImageInserter": {
                         "InsertableImages": [
                             {
-                                "Width": 40,
-                                "Height": 40,
+                                "Width": logo_width,
+                                "Height": logo_height,
                                 "ImageX": logo_x,
                                 "ImageY": logo_y,
                                 "Layer": 1,
-                                "ImageInserterInput": "s3://tcc-s3-cdn/assets-converter/trans/watermark.png",
+                                "ImageInserterInput": logo,
                                 "Opacity": 50
                             }
                         ]
@@ -249,10 +242,20 @@ def lambda_handler(event, context):
                     "FileInput": input_file
                 },
                 {
+                    "VideoGenerator": {
+                    "Duration": 1000
+                    }
+                },
+                {
                     # Input 2: Intro final (salida limpia)
                     "VideoSelector": {},
                     "TimecodeSource": "ZEROBASED",
                     "FileInput": outro_path
+                },
+                {
+                    "VideoGenerator": {
+                    "Duration": 1000
+                    }
                 }
             ]
         }
@@ -268,7 +271,9 @@ def lambda_handler(event, context):
                 Role=role_arn,
                 Settings=job_settings,
                 UserMetadata={
-                    "original_file": key
+                    "original_file": key,
+                    "product_id": str(metadata.get("product_id", "")).strip(),
+                    "processing_stage": "source"
                 },
                 BillingTagsSource="JOB",
                 AccelerationSettings={"Mode": "DISABLED"},
@@ -285,6 +290,6 @@ def lambda_handler(event, context):
 
     return {
         'statusCode': 200,
-        'body': json.dumps('Proceso completado, job creado y archivo original limpiado.')
+        'body': json.dumps('Proceso completado, job principal creado.')
     }
 
