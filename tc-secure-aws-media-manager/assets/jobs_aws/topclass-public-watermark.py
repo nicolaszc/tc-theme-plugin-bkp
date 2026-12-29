@@ -28,8 +28,12 @@ VIDEO_EXTS = (".mp4", ".mov", ".m4v", ".webm", ".avi")
 THUMBNAIL_REGEX = re.compile(r"-\d+x\d+\.(?:jpg|jpeg|png|webp)$", re.IGNORECASE)
 WATERMARK_OPACITY = 0.5
 WATERMARK_MARGIN = 15
+WATERMARK_PORTRAIT_RATIO = 0.40
+WATERMARK_LANDSCAPE_RATIO = 0.20
+WATERMARK_MIN_WIDTH = 96
 
 s3_client = boto3.client("s3")
+_WM_KEY_CACHE = {}
 
 
 def _site_from_key(key):
@@ -59,8 +63,16 @@ def _is_allowed_key(key):
 
 def _compute_watermark_geometry(width, height, aspect_ratio=1.0):
     is_portrait = height > width
-    logo_width = max(48, round(width * 0.20) if is_portrait else round(width * 0.10))
+    ratio = WATERMARK_PORTRAIT_RATIO if is_portrait else WATERMARK_LANDSCAPE_RATIO
+    logo_width = min(width, max(WATERMARK_MIN_WIDTH, round(width * ratio)))
     logo_height = max(1, round(logo_width * aspect_ratio))
+    if logo_height > height:
+        logo_height = height
+        logo_width = (
+            max(1, min(width, round(logo_height / aspect_ratio)))
+            if aspect_ratio > 0
+            else min(width, logo_width)
+        )
     logo_x = max(0, round((width - logo_width) / 2))
     logo_y = max(0, round((height - logo_height) / 2))
     return {
@@ -76,17 +88,30 @@ def _watermark_filename(width):
     return "watermark_1280.png" if width > 480 else "watermark_720.png"
 
 
-def _resolve_watermark_key(bucket, site, width):
-    filename = _watermark_filename(width)
-    candidate_key = f"assets-converter/{site}/{filename}"
-    if site == "trans":
-        return candidate_key
+def _resolve_watermark_key(bucket, site, width=None, prefer_high_res=False):
+    cache_key = (bucket, site, "high" if prefer_high_res else _watermark_filename(width or 720))
+    if cache_key in _WM_KEY_CACHE:
+        return _WM_KEY_CACHE[cache_key]
 
-    try:
-        s3_client.head_object(Bucket=bucket, Key=candidate_key)
-        return candidate_key
-    except ClientError:
-        return f"assets-converter/trans/{filename}"
+    default_order = ("watermark_1280.png", "watermark_720.png", "watermark_480.png")
+    if prefer_high_res:
+        filenames = default_order
+    else:
+        primary = _watermark_filename(width or 720)
+        filenames = (primary,) + tuple(f for f in default_order if f != primary)
+
+    sites = (site,) if site == "trans" else (site, "trans")
+    for candidate_site in sites:
+        for filename in filenames:
+            candidate_key = f"assets-converter/{candidate_site}/{filename}"
+            try:
+                s3_client.head_object(Bucket=bucket, Key=candidate_key)
+                _WM_KEY_CACHE[cache_key] = candidate_key
+                return candidate_key
+            except ClientError:
+                continue
+
+    return "assets-converter/trans/watermark_1280.png"
 
 
 def _download_watermark_bytes(bucket, site, wm_key):
@@ -112,13 +137,19 @@ def _process_image(bucket, key, site):
 
     img = Image.open(io.BytesIO(raw_bytes))
     img = ImageOps.exif_transpose(img)
+    has_transparency = img.mode in ("RGBA", "LA") or (
+        img.mode == "P" and "transparency" in img.info
+    )
 
     width, height = img.size
 
-    wm_key = _resolve_watermark_key(bucket, site, width)
+    wm_key = _resolve_watermark_key(bucket, site, width, prefer_high_res=True)
     wm_bytes = _download_watermark_bytes(bucket, site, wm_key)
 
     wm = Image.open(io.BytesIO(wm_bytes)).convert("RGBA")
+    bbox = wm.getbbox()
+    if bbox:
+        wm = wm.crop(bbox)
     aspect_ratio = (wm.height / wm.width) if wm.width else 1.0
     geom = _compute_watermark_geometry(width, height, aspect_ratio)
     wm = wm.resize((geom["logo_width"], geom["logo_height"]), Image.Resampling.LANCZOS)
@@ -127,7 +158,7 @@ def _process_image(bucket, key, site):
     wm.putalpha(alpha)
 
     canvas = img.convert("RGBA")
-    canvas.paste(wm, (geom["logo_x"], geom["logo_y"]), wm)
+    canvas.alpha_composite(wm, dest=(geom["logo_x"], geom["logo_y"]))
 
     ext = os.path.splitext(key.lower())[1]
     out_buffer = io.BytesIO()
@@ -141,7 +172,8 @@ def _process_image(bucket, key, site):
         )
         content_type = "image/jpeg"
     elif ext == ".webp":
-        canvas.save(out_buffer, format="WEBP", quality=85, method=4)
+        out_img = canvas if has_transparency else canvas.convert("RGB")
+        out_img.save(out_buffer, format="WEBP", quality=85, method=4)
         content_type = "image/webp"
     else:
         canvas.save(out_buffer, format="PNG", optimize=True)
@@ -161,7 +193,11 @@ def _process_image(bucket, key, site):
             "orientation": orientation,
         },
     )
-    print(f"Imagen sellada in-place: s3://{bucket}/{key} ({width}x{height}, {orientation})")
+    print(
+        f"Imagen sellada in-place: s3://{bucket}/{key} "
+        f"({width}x{height}, {orientation}, wm={wm_key}, "
+        f"{geom['logo_width']}x{geom['logo_height']}@{geom['logo_x']},{geom['logo_y']})"
+    )
     return {"type": "image", "key": key, "width": width, "height": height}
 
 
@@ -284,8 +320,8 @@ def _process_video(bucket, key, site, metadata):
         logo_y = geom["logo_y"]
     else:
         logo_key = _resolve_watermark_key(bucket, site, 720)
-        logo_width = 160
-        logo_height = 160
+        logo_width = 320
+        logo_height = 320
         logo_x = WATERMARK_MARGIN
         logo_y = WATERMARK_MARGIN
 
