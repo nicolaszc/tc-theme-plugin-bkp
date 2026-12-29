@@ -4,6 +4,7 @@ import os
 import re
 import struct
 import tempfile
+import time
 import urllib.parse
 
 import boto3
@@ -28,11 +29,15 @@ VIDEO_EXTS = (".mp4", ".mov", ".m4v", ".webm", ".avi")
 THUMBNAIL_REGEX = re.compile(r"-\d+x\d+\.(?:jpg|jpeg|png|webp)$", re.IGNORECASE)
 WATERMARK_OPACITY = 0.5
 WATERMARK_MARGIN = 15
-WATERMARK_PORTRAIT_RATIO = 0.40
-WATERMARK_LANDSCAPE_RATIO = 0.20
-WATERMARK_MIN_WIDTH = 96
+MAX_LANDSCAPE_BOX = (1280, 720)
+MAX_PORTRAIT_BOX = (720, 1280)
+WATERMARK_PORTRAIT_RATIO = 0.20
+WATERMARK_LANDSCAPE_RATIO = 0.15
+WATERMARK_MIN_WIDTH = 64
+CLOUDFRONT_DISTRIBUTION_ID = os.environ.get("CLOUDFRONT_DISTRIBUTION_ID", "").strip()
 
 s3_client = boto3.client("s3")
+cloudfront_client = None
 _WM_KEY_CACHE = {}
 
 
@@ -59,6 +64,37 @@ def _is_allowed_key(key):
     ):
         return False
     return any(clean_key.startswith(prefix) for prefix in ALLOWED_PREFIXES)
+
+
+def _compute_target_dimensions(width, height):
+    max_w, max_h = MAX_PORTRAIT_BOX if height > width else MAX_LANDSCAPE_BOX
+    if width <= max_w and height <= max_h:
+        return width, height
+    scale = min(max_w / width, max_h / height)
+    return max(1, round(width * scale)), max(1, round(height * scale))
+
+
+def _invalidate_cloudfront_key(key):
+    global cloudfront_client
+    if not CLOUDFRONT_DISTRIBUTION_ID:
+        return False
+
+    cf_path = "/" + urllib.parse.quote(key.lstrip("/"), safe="/-_.~")
+    try:
+        if cloudfront_client is None:
+            cloudfront_client = boto3.client("cloudfront")
+        cloudfront_client.create_invalidation(
+            DistributionId=CLOUDFRONT_DISTRIBUTION_ID,
+            InvalidationBatch={
+                "Paths": {"Quantity": 1, "Items": [cf_path]},
+                "CallerReference": f"wm-{int(time.time() * 1000)}-{abs(hash(cf_path))}",
+            },
+        )
+        print(f"CloudFront invalidado: {cf_path}")
+        return True
+    except Exception as error:
+        print(f"No se pudo invalidar CloudFront para {cf_path}: {error}")
+        return False
 
 
 def _compute_watermark_geometry(width, height, aspect_ratio=1.0):
@@ -141,6 +177,10 @@ def _process_image(bucket, key, site):
         img.mode == "P" and "transparency" in img.info
     )
 
+    target_w, target_h = _compute_target_dimensions(*img.size)
+    if (target_w, target_h) != img.size:
+        img = img.resize((target_w, target_h), Image.Resampling.LANCZOS)
+
     width, height = img.size
 
     wm_key = _resolve_watermark_key(bucket, site, width, prefer_high_res=True)
@@ -198,6 +238,7 @@ def _process_image(bucket, key, site):
         f"({width}x{height}, {orientation}, wm={wm_key}, "
         f"{geom['logo_width']}x{geom['logo_height']}@{geom['logo_x']},{geom['logo_y']})"
     )
+    _invalidate_cloudfront_key(key)
     return {"type": "image", "key": key, "width": width, "height": height}
 
 
@@ -320,8 +361,8 @@ def _process_video(bucket, key, site, metadata):
         logo_y = geom["logo_y"]
     else:
         logo_key = _resolve_watermark_key(bucket, site, 720)
-        logo_width = 320
-        logo_height = 320
+        logo_width = 192
+        logo_height = 192
         logo_x = WATERMARK_MARGIN
         logo_y = WATERMARK_MARGIN
 
