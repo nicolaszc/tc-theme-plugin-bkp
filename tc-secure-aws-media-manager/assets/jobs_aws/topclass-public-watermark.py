@@ -57,25 +57,23 @@ def _is_allowed_key(key):
     return any(clean_key.startswith(prefix) for prefix in ALLOWED_PREFIXES)
 
 
-def _compute_watermark_geometry(width, height):
+def _compute_watermark_geometry(width, height, aspect_ratio=1.0):
     is_portrait = height > width
-    logo_width = max(24, round(width * 0.10) if is_portrait else round(width * 0.05))
-    logo_x = max(0, width - logo_width - WATERMARK_MARGIN)
-    logo_y = WATERMARK_MARGIN
+    logo_width = max(48, round(width * 0.20) if is_portrait else round(width * 0.10))
+    logo_height = max(1, round(logo_width * aspect_ratio))
+    logo_x = max(0, round((width - logo_width) / 2))
+    logo_y = max(0, round((height - logo_height) / 2))
     return {
         "is_portrait": is_portrait,
         "logo_width": logo_width,
+        "logo_height": logo_height,
         "logo_x": logo_x,
         "logo_y": logo_y,
     }
 
 
 def _watermark_filename(width):
-    if width > 720:
-        return "watermark_1280.png"
-    if 480 < width <= 720:
-        return "watermark_720.png"
-    return "watermark_480.png"
+    return "watermark_1280.png" if width > 480 else "watermark_720.png"
 
 
 def _resolve_watermark_key(bucket, site, width):
@@ -116,15 +114,14 @@ def _process_image(bucket, key, site):
     img = ImageOps.exif_transpose(img)
 
     width, height = img.size
-    geom = _compute_watermark_geometry(width, height)
-    logo_width = geom["logo_width"]
 
     wm_key = _resolve_watermark_key(bucket, site, width)
     wm_bytes = _download_watermark_bytes(bucket, site, wm_key)
 
     wm = Image.open(io.BytesIO(wm_bytes)).convert("RGBA")
-    logo_height = max(1, round(wm.height * (logo_width / wm.width)))
-    wm = wm.resize((logo_width, logo_height), Image.Resampling.LANCZOS)
+    aspect_ratio = (wm.height / wm.width) if wm.width else 1.0
+    geom = _compute_watermark_geometry(width, height, aspect_ratio)
+    wm = wm.resize((geom["logo_width"], geom["logo_height"]), Image.Resampling.LANCZOS)
 
     alpha = wm.getchannel("A").point(lambda a: round(a * WATERMARK_OPACITY))
     wm.putalpha(alpha)
@@ -282,13 +279,13 @@ def _process_video(bucket, key, site, metadata):
         geom = _compute_watermark_geometry(width, height)
         logo_key = _resolve_watermark_key(bucket, site, width)
         logo_width = geom["logo_width"]
-        logo_height = logo_width
+        logo_height = geom["logo_height"]
         logo_x = geom["logo_x"]
         logo_y = geom["logo_y"]
     else:
         logo_key = _resolve_watermark_key(bucket, site, 720)
-        logo_width = 80
-        logo_height = 80
+        logo_width = 160
+        logo_height = 160
         logo_x = WATERMARK_MARGIN
         logo_y = WATERMARK_MARGIN
 
@@ -408,6 +405,10 @@ def lambda_handler(event, context):
     for record in event.get("Records", []):
         bucket = record["s3"]["bucket"]["name"]
         key = urllib.parse.unquote_plus(record["s3"]["object"]["key"], encoding="utf-8")
+
+        if THUMBNAIL_REGEX.search(os.path.basename(key.lstrip("/"))):
+            print(f"Thumbnail ignorado (sin watermark): {key}")
+            continue
 
         if not _is_allowed_key(key):
             print(f"Ruta ignorada por prefijo: {key}")
